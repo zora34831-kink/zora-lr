@@ -62,8 +62,8 @@ class MainActivity : Activity() {
     }
 
     private fun lighten(color: Int, amount: Float): Int {
-        fun c(shift: Int) = (Color.red(color + 0) * (1f - amount) + 255f * amount).toInt().coerceIn(0,255)
-        return Color.rgb(c(16), c(8), c(0))
+        fun blend(channel: Int) = (channel * (1f - amount) + 255f * amount).toInt().coerceIn(0, 255)
+        return Color.rgb(blend(Color.red(color)), blend(Color.green(color)), blend(Color.blue(color)))
     }
 
     private fun showHome() {
