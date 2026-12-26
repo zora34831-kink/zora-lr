@@ -15,6 +15,8 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
       - uses: android-actions/setup-android@v3
       - name: Build debug APK
         run: gradle assembleDebug
@@ -23,3 +25,4 @@ jobs:
         with:
           name: ZORA-LR-debug
           path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
