@@ -7,6 +7,7 @@ import android.content.pm.ApplicationInfo
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
@@ -55,8 +56,10 @@ class MainActivity : Activity() {
     }
     private fun refreshAccent() {
         try {
-            val colors = WallpaperManager.getInstance(this).getWallpaperColors(WallpaperManager.FLAG_SYSTEM)
-            accent = colors?.primaryColor?.toArgb() ?: accent
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val colors = WallpaperManager.getInstance(this).getWallpaperColors(WallpaperManager.FLAG_SYSTEM)
+                accent = colors?.primaryColor?.toArgb() ?: accent
+            }
         } catch (_: Exception) { }
     }
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
