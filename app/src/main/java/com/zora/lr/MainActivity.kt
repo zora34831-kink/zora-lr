@@ -57,7 +57,7 @@ class MainActivity : Activity() {
         @Suppress("DEPRECATION")
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
             View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or
-            if (dark) 0 else View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+            (if (dark) 0 else View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR)
         showPage()
     }
 
@@ -128,6 +128,9 @@ class MainActivity : Activity() {
             background = pageBackground()
         }
         root = frame
+        frame.alpha = 0f
+        frame.translationY = dp(12).toFloat()
+        frame.animate().alpha(1f).translationY(0f).setDuration(260).start()
         val top = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         top.addView(text("ZORA LR", 13f, muted(), true), LinearLayout.LayoutParams(0, dp(34), 1f))
         top.addView(pill("•••") { showSettings() })
@@ -272,7 +275,8 @@ class MainActivity : Activity() {
             parent.addView(text("Tidak ada aplikasi favorit", 12f, muted()))
             return
         }
-        val grid = GridLayout(this).apply { columnCount = 4 }
+        val columns = prefs.getInt("grid", 4).coerceIn(4, 6)
+        val grid = GridLayout(this).apply { columnCount = columns }
         apps.forEach { info ->
             val item = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
@@ -346,7 +350,8 @@ class MainActivity : Activity() {
                 }
                 match && (drawerCategory == "Semua" || category == drawerCategory)
             }
-            val grid = GridLayout(this).apply { columnCount = 4 }
+            val columns = prefs.getInt("grid", 4).coerceIn(4, 6)
+            val grid = GridLayout(this).apply { columnCount = columns }
             apps.forEach { info ->
                 val cell = LinearLayout(this).apply {
                     orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
@@ -397,11 +402,12 @@ class MainActivity : Activity() {
             refreshAccent(); Toast.makeText(this, "Warna wallpaper diperbarui", Toast.LENGTH_SHORT).show()
         })
         body.addView(setting("Wallpaper", "Ganti wallpaper perangkat") { openWallpaper() })
-        body.addView(setting("Ukuran grid", "Tata letak ikon aplikasi") {
+        body.addView(setting("Ukuran grid", "${prefs.getInt("grid", 4)} kolom • diterapkan ke layar aplikasi") {
             android.app.AlertDialog.Builder(this).setTitle("Ukuran grid")
-                .setItems(arrayOf("4 kolom (default)", "5 kolom", "6 kolom")) { _, which ->
+                .setItems(arrayOf("4 kolom", "5 kolom", "6 kolom")) { _, which ->
                     prefs.edit().putInt("grid", 4 + which).apply()
-                    Toast.makeText(this, "Preferensi grid disimpan", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, "Grid diperbarui", Toast.LENGTH_SHORT).show()
+                    showSettings()
                 }.show()
         })
         body.addView(setting("Aplikasi Home default", "Jadikan ZORA LR sebagai launcher") {
