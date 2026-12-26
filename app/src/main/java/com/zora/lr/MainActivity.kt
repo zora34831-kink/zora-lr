@@ -175,7 +175,7 @@ class MainActivity : Activity() {
         header.addView(label("Semua aplikasi", 23f, Color.BLACK, true), LinearLayout.LayoutParams(0, dp(52), 1f))
         header.addView(pill("Tutup") { showHome() }); root.addView(header); root.addView(gap(12))
         val input = EditText(this).apply {
-            hint = "Cari aplikasi"; textSize = 14f; singleLine = true
+            hint = "Cari aplikasi"; textSize = 14f; setSingleLine(true)
             setTextColor(Color.DKGRAY); setHintTextColor(Color.GRAY); setPadding(dp(16), 0, dp(16), 0)
             background = rounded(0xEFFFFFFF.toInt(), 22)
         }
